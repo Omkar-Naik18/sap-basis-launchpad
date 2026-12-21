@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAP Basis Launchpad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Subtle scrollbar styling */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          SB
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">SAP Basis Launchpad</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tickets, Notes &amp; Reference Hub</p>
+        </div>
+      </div>
+
+      <!-- Main Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+        <button data-nav="dashboard" class="nav-btn px-4 py-1.5 rounded-md text-sm font-medium transition-all bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm">
+          Dashboard
+        </button>
+        <button data-nav="kb" class="nav-btn px-4 py-1.5 rounded-md text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          Knowledge Base
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="ist-clock">00:00:00 IST</span>
+        </div>
+        <button id="theme-toggle" title="Toggle Dark/Light Mode" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9H21M3 12h1m15.36-6.36l-.7.7M6.34 17.66l-.7.7m12.72 0l-.7-.7M6.34 6.34l-.7-.7M12 7a5 5 0 100 10 5 5 0 000-10z"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-4 py-2 flex gap-2">
+      <button data-nav="dashboard" class="nav-btn flex-1 py-1.5 rounded-md text-xs font-medium bg-blue-600 text-white">Dashboard</button>
+      <button data-nav="kb" class="nav-btn flex-1 py-1.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">Knowledge Base</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Global Search Bar -->
+    <div class="relative">
+      <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+      </svg>
+      <input
+        id="global-search"
+        type="text"
+        placeholder="Search tiles, T-codes, descriptions, or SLES commands (e.g., STMS, SM50, saptune, hdbsql)..."
+        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+      />
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="space-y-6">
+
+      <!-- Instant Launchers Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Batch SPC Ticket Launcher -->
+        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Batch SPC Ticket Launcher</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Paste one or more ticket IDs (comma, space, or newline separated)</p>
+            </div>
+            <span class="px-2 py-0.5 text-[10px] font-medium rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">SPC</span>
+          </div>
+          <div class="flex gap-2">
+            <textarea id="spc-input" rows="2" placeholder="e.g. 0020751295, 0020751296" class="flex-1 px-3 py-2 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+            <button id="spc-launch-btn" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap self-stretch">
+              Open All
+            </button>
+          </div>
+          <div id="spc-fallback" class="hidden flex-wrap gap-1.5 pt-1"></div>
+          <div class="flex items-center gap-1.5 flex-wrap pt-1" id="spc-history"></div>
+        </div>
+
+        <!-- Single SAP Note Launcher -->
+        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Quick SAP Note Launcher</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Jump straight to any SAP Note on SAP for Me</p>
+            </div>
+            <span class="px-2 py-0.5 text-[10px] font-medium rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Note</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="note-input" type="text" placeholder="e.g. 2925884" class="flex-1 px-3 py-2 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button id="note-launch-btn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors whitespace-nowrap">
+              Open Note
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap pt-1" id="note-history"></div>
+        </div>
+      </div>
+
+      <!-- Knowledge Base Banner -->
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+        <div>
+          <h3 class="text-sm font-semibold">Need a quick command or T-code refresher?</h3>
+          <p class="text-xs text-blue-100">Explore the 40+ T-Code Dictionary, Architecture Guide, Command Prefixes, and copy-ready SLES Linux &amp; SAP CLI commands.</p>
+        </div>
+        <button data-nav="kb" class="nav-btn-banner px-4 py-2 rounded-lg bg-white text-blue-700 hover:bg-blue-50 text-xs font-semibold transition-colors whitespace-nowrap">
+          Open Knowledge Base &rarr;
+        </button>
+      </div>
+
+      <!-- Quick Launchpad Section -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap" id="tile-categories">
+            <button data-cat="All" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-blue-600 text-white">All</button>
+            <button data-cat="Monitoring" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Monitoring</button>
+            <button data-cat="Transport" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Transport</button>
+            <button data-cat="Security" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Security</button>
+            <button data-cat="Database" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Database</button>
+            <button data-cat="Custom" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Custom</button>
+          </div>
+          <button id="open-tile-modal" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity self-start sm:self-auto">
+            <span>+ Add Custom Tile</span>
+          </button>
+        </div>
+
+        <div id="tiles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- KNOWLEDGE BASE VIEW -->
+    <section id="view-kb" class="hidden space-y-5">
+      <!-- Sub-tabs -->
+      <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-2">
+        <button data-kbtab="tcodes" class="kb-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white whitespace-nowrap">T-Code Dictionary</button>
+        <button data-kbtab="sles" class="kb-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">SLES Linux &amp; SAP CLI</button>
+        <button data-kbtab="prefixes" class="kb-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">Command Prefixes</button>
+        <button data-kbtab="arch" class="kb-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">SAP Architecture</button>
+      </div>
+
+      <!-- KB: T-Code Dictionary -->
+      <div id="kb-tcodes" class="kb-panel grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+      <!-- KB: SLES Linux & SAP CLI -->
+      <div id="kb-sles" class="kb-panel hidden space-y-4">
+        <div class="flex items-center gap-2 flex-wrap" id="sles-categories">
+          <button data-scat="All" class="scat-btn px-3 py-1 rounded-full text-xs font-medium bg-blue-600 text-white">All</button>
+          <button data-scat="System & HA" class="scat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">System &amp; HA</button>
+          <button data-scat="Disk & Memory" class="scat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Disk &amp; Memory</button>
+          <button data-scat="CPU & Network" class="scat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">CPU &amp; Network</button>
+          <button data-scat="SAP & HANA CLI" class="scat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">SAP &amp; HANA CLI</button>
+          <button data-scat="Zypper & Packages" class="scat-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Zypper &amp; Packages</button>
+        </div>
+        <div id="sles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- KB: Command Prefixes -->
+      <div id="kb-prefixes" class="kb-panel hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+      <!-- KB: Architecture -->
+      <div id="kb-arch" class="kb-panel hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">1. Presentation Layer</span>
+            <h3 class="text-sm font-semibold">User Interface</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Where users interact with the SAP system—via <strong>SAP GUI</strong>, <strong>Fiori Launchpad</strong> (browser), or NWBC. Sends user requests to the application server.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">2. Application Layer</span>
+            <h3 class="text-sm font-semibold">NetWeaver / S/4HANA Instances</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Runs business logic using <strong>Dispatcher</strong>, <strong>Message Server</strong>, <strong>Enqueue Server</strong>, and Work Processes (DIA, BTC, UPD, SPO, UP2).</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">3. Database Layer</span>
+            <h3 class="text-sm font-semibold">SAP HANA / RDBMS</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Stores all master data, transactional data, customizing tables, and ABAP dictionary objects. Managed via <code>DBACOCKPIT</code>, HANA Studio, or <code>hdbsql</code>.</p>
+          </div>
+        </div>
+        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+          <h3 class="text-sm font-semibold">Standard SAP Directory Layout (SLES Linux)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono">
+            <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">/usr/sap/&lt;SID&gt;/SYS/profile</div>
+            <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">/usr/sap/&lt;SID&gt;/SYS/exe</div>
+            <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">/usr/sap/trans</div>
+            <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">/hana/shared/&lt;SID&gt;</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-4 mt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+    <div class="flex items-center gap-2">
+      <span>SAP Basis Launchpad</span>
+      <span class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono text-[10px]">v1.0.0</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span>Data saved locally in your browser</span>
+      <span>&bull;</span>
+      <a href="https://github.com/YOUR-USERNAME/YOUR-REPO" target="_blank" rel="noopener" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors underline underline-offset-2">
+        GitHub Repository
+      </a>
+    </div>
+  </footer>
+
+  <!-- Add Custom Tile Modal -->
+  <div id="tile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Add Custom Tile</h3>
+        <button id="close-tile-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">&times;</button>
+      </div>
+      <form id="custom-tile-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1">Title / T-Code</label>
+          <input id="tile-code" type="text" required placeholder="e.g. ZBASIS or Portal" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Description</label>
+          <input id="tile-desc" type="text" required placeholder="Short note about what it does" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">URL (Optional — if blank, clicking copies the code)</label>
+          <input id="tile-url" type="url" placeholder="https://..." class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-tile-modal" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">Save Tile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // --- DEFAULT DATA ---
+      const DEFAULT_TILES = [
+        { id: 't1', code: 'SM50', desc: 'Work Process Overview (Local)', cat: 'Monitoring' },
+        { id: 't2', code: 'SM66', desc: 'Global Work Process Overview', cat: 'Monitoring' },
+        { id: 't3', code: 'ST22', desc: 'ABAP Runtime Errors (Dumps)', cat: 'Monitoring' },
+        { id: 't4', code: 'SM21', desc: 'System Log Analysis', cat: 'Monitoring' },
+        { id: 't5', code: 'SM37', desc: 'Background Job Overview', cat: 'Monitoring' },
+        { id: 't6', code: 'SM12', desc: 'Display & Delete Lock Entries', cat: 'Monitoring' },
+        { id: 't7', code: 'STMS', desc: 'Transport Management System', cat: 'Transport' },
+        { id: 't8', code: 'SE09', desc: 'Transport Organizer', cat: 'Transport' },
+        { id: 't9', code: 'SPAM', desc: 'Support Package Manager', cat: 'Transport' },
+        { id: 't10', code: 'SAINT', desc: 'Add-On Installation Tool', cat: 'Transport' },
+        { id: 't11', code: 'SU01', desc: 'User Maintenance', cat: 'Security' },
+        { id: 't12', code: 'PFCG', desc: 'Role Maintenance', cat: 'Security' },
+        { id: 't13', code: 'SU53', desc: 'Evaluate Authorization Check', cat: 'Security' },
+        { id: 't14', code: 'STRUST', desc: 'SSL Certificate Trust Manager', cat: 'Security' },
+        { id: 't15', code: 'DBACOCKPIT', desc: 'Database Admin & Monitoring', cat: 'Database' },
+        { id: 't16', code: 'ST04', desc: 'Database Performance Monitor', cat: 'Database' },
+      ];
+
+      const TCODE_DICT = [
+        { code: 'SM50', desc: 'Work Process Overview (Local instance)' },
+        { code: 'SM66', desc: 'Global Work Process Overview (All instances)' },
+        { code: 'SM51', desc: 'List of Active SAP Servers' },
+        { code: 'SM21', desc: 'Online System Log Analysis' },
+        { code: 'ST22', desc: 'ABAP Dump Analysis' },
+        { code: 'SM37', desc: 'Background Job Selection & Monitoring' },
+        { code: 'SM36', desc: 'Define Background Job' },
+        { code: 'SM12', desc: 'Display and Delete Enqueue Lock Entries' },
+        { code: 'SM13', desc: 'Display Update Records' },
+        { code: 'SM59', desc: 'RFC Connections (Display/Maintain)' },
+        { code: 'STMS', desc: 'Transport Management System' },
+        { code: 'STMS_IMPORT', desc: 'STMS Import Queue' },
+        { code: 'SE01', desc: 'Transport Organizer (Extended View)' },
+        { code: 'SE09', desc: 'Transport Organizer' },
+        { code: 'SCC4', desc: 'Client Administration' },
+        { code: 'SCCL', desc: 'Local Client Copy' },
+        { code: 'SCC9', desc: 'Remote Client Copy' },
+        { code: 'SU01', desc: 'User Maintenance' },
+        { code: 'SU10', desc: 'User Mass Maintenance' },
+        { code: 'PFCG', desc: 'Role Maintenance' },
+        { code: 'SU53', desc: 'Display Authorization Check Failed' },
+        { code: 'STRUST', desc: 'Trust Manager (SSL Certificates)' },
+        { code: 'SM04', desc: 'User List (Local)' },
+        { code: 'AL08', desc: 'Users Logged On (Global)' },
+        { code: 'SP01', desc: 'Output Controller (Spool Requests)' },
+        { code: 'SPAD', desc: 'Spool Administration' },
+        { code: 'RZ10', desc: 'Maintain Profile Parameters' },
+        { code: 'RZ11', desc: 'Profile Parameter Maintenance (Dynamic)' },
+        { code: 'RZ04', desc: 'Maintain SAP Operation Modes' },
+        { code: 'SICK', desc: 'Installation Check' },
+        { code: 'SLICENSE', desc: 'SAP License Administration' },
+        { code: 'SPAM', desc: 'Support Package Manager' },
+        { code: 'SAINT', desc: 'Add-On Installation Tool' },
+        { code: 'SNOTE', desc: 'SAP Note Assistant' },
+        { code: 'DBACOCKPIT', desc: 'DBA Cockpit (HANA / DB Monitoring)' },
+        { code: 'ST02', desc: 'Setups / Tune Buffers' },
+        { code: 'ST03N', desc: 'Workload and Performance Statistics' },
+        { code: 'ST05', desc: 'Performance Trace (SQL/Enqueue/RFC)' },
+        { code: 'ST06', desc: 'Operating System Monitor' },
+        { code: 'BDLS', desc: 'Convert Logical System Names' },
+        { code: 'SECSTORE', desc: 'Administration of Secure Storage' },
+        { code: 'SICF', desc: 'HTTP Service Hierarchy Maintenance' },
+      ];
+
+      const SLES_CMDS = [
+        { cat: 'System & HA', cmd: 'cat /etc/os-release', desc: 'Check SLES OS version and patch level' },
+        { cat: 'System & HA', cmd: 'saptune solution status', desc: 'Verify SAP tuning profile on SLES' },
+        { cat: 'System & HA', cmd: 'systemctl status <service>', desc: 'Check status of a systemd service' },
+        { cat: 'System & HA', cmd: 'journalctl -xe --no-pager | tail -n 50', desc: 'View latest system error logs' },
+        { cat: 'System & HA', cmd: 'crm_mon -r -1', desc: 'One-shot Pacemaker HA cluster status check' },
+        { cat: 'System & HA', cmd: 'crm status', desc: 'Quick HA cluster node and resource health' },
+        { cat: 'Disk & Memory', cmd: 'df -hT', desc: 'Filesystem disk space usage with type' },
+        { cat: 'Disk & Memory', cmd: 'du -sh * | sort -h', desc: 'Find largest folders in current directory' },
+        { cat: 'Disk & Memory', cmd: 'lsblk -f', desc: 'List block devices, filesystems & mountpoints' },
+        { cat: 'Disk & Memory', cmd: 'lsof +L1', desc: 'Find deleted files still held open by processes' },
+        { cat: 'Disk & Memory', cmd: 'free -h', desc: 'Display RAM and swap memory usage' },
+        { cat: 'Disk & Memory', cmd: 'vmstat 2 5', desc: 'Check memory, swap, I/O & CPU every 2 sec' },
+        { cat: 'CPU & Network', cmd: 'top -b -n 1 | head -n 20', desc: 'Quick snapshot of top CPU/memory processes' },
+        { cat: 'CPU & Network', cmd: 'ps aux | grep -i sap', desc: 'List all running SAP processes' },
+        { cat: 'CPU & Network', cmd: 'ss -tulnp', desc: 'List listening TCP/UDP ports and PIDs' },
+        { cat: 'CPU & Network', cmd: 'nc -zv <host> <port>', desc: 'Test TCP port connectivity quickly' },
+        { cat: 'CPU & Network', cmd: 'ip addr show', desc: 'Display network interfaces and IP addresses' },
+        { cat: 'CPU & Network', cmd: 'curl -vkI https://<host>:<port>', desc: 'Check HTTPS endpoint & TLS cert handshake' },
+        { cat: 'SAP & HANA CLI', cmd: 'sapcontrol -nr <NR> -function GetProcessList', desc: 'Check SAP instance processes (GREEN/YELLOW)' },
+        { cat: 'SAP & HANA CLI', cmd: 'R3trans -d', desc: 'Test ABAP to DB connection (RC=0000 is OK)' },
+        { cat: 'SAP & HANA CLI', cmd: 'HDB info', desc: 'List running SAP HANA services as <sid>adm' },
+        { cat: 'SAP & HANA CLI', cmd: 'hdbuserstore list', desc: 'View stored HANA secure user keys' },
+        { cat: 'SAP & HANA CLI', cmd: 'hdbsql -U <KEY> "SELECT * FROM M_DATABASE"', desc: 'Query HANA database metadata via key' },
+        { cat: 'SAP & HANA CLI', cmd: 'su - <sid>adm', desc: 'Switch to SAP SID administrator user' },
+        { cat: 'Zypper & Packages', cmd: 'zypper lr -d', desc: 'List configured SLES repositories' },
+        { cat: 'Zypper & Packages', cmd: 'zypper refresh', desc: 'Refresh repository metadata' },
+        { cat: 'Zypper & Packages', cmd: 'zypper list-updates', desc: 'Show available package updates' },
+        { cat: 'Zypper & Packages', cmd: 'zypper patch --dry-run', desc: 'Simulate OS patching without applying' },
+        { cat: 'Zypper & Packages', cmd: 'rpm -qa | grep -i sap', desc: 'List installed SAP-related RPM packages' },
+      ];
+
+      const PREFIXES = [
+        { code: '/n', desc: 'Close current transaction & open new in same session' },
+        { code: '/o', desc: 'Open transaction in a new SAP GUI session' },
+        { code: '/nXXXX', desc: 'Switch directly to T-code XXXX in same window' },
+        { code: '/oXXXX', desc: 'Open T-code XXXX in a new window' },
+        { code: '/i', desc: 'Delete (close) the current session' },
+        { code: '/nex', desc: 'Log off immediately without confirmation popup' },
+        { code: '/h', desc: 'Turn on ABAP Debugger' },
+        { code: '/*XXXX', desc: 'Open T-code XXXX skipping the initial screen' },
+        { code: '/nEND', desc: 'Log off with confirmation popup' },
+      ];
+
+      // --- STATE ---
+      let activeNav = 'dashboard';
+      let activeCat = 'All';
+      let activeSCat = 'All';
+      let searchTerm = '';
+
+      const loadJSON = (key, fallback) => {
+        try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+      };
+      let customTiles = loadJSON('sb_custom_tiles', []);
+      let spcHistory = loadJSON('sb_spc_history', []);
+      let noteHistory = loadJSON('sb_note_history', []);
+
+      // --- HELPERS ---
+      const showToast = (msg) => {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('opacity-0'), 2200);
+      };
+
+      const copyText = (text) => {
+        navigator.clipboard?.writeText(text).then(() => showToast(`Copied: ${text}`));
+      };
+
+      // --- CLOCK ---
+      const updateClock = () => {
+        const now = new Date();
+        const ist = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).format(now);
+        document.getElementById('ist-clock').textContent = `${ist} IST`;
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // --- THEME ---
+      const root = document.documentElement;
+      if (localStorage.getItem('sb_theme') === 'light') root.classList.remove('dark');
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.setItem('sb_theme', root.classList.contains('dark') ? 'dark' : 'light');
+      });
+
+      // --- NAVIGATION ---
+      const switchNav = (target) => {
+        activeNav = target;
+        document.getElementById('view-dashboard').classList.toggle('hidden', target !== 'dashboard');
+        document.getElementById('view-kb').classList.toggle('hidden', target !== 'kb');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === target;
+          btn.className = btn.classList.contains('flex-1')
+            ? `nav-btn flex-1 py-1.5 rounded-md text-xs font-medium ${active ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800'}`
+            : `nav-btn px-4 py-1.5 rounded-md text-sm font-medium transition-all ${active ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`;
+        });
+      };
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => switchNav(btn.dataset.nav));
+      });
+
+      // --- KB SUB-TABS ---
+      document.querySelectorAll('.kb-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.kbtab;
+          document.querySelectorAll('.kb-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`kb-${target}`).classList.remove('hidden');
+          document.querySelectorAll('.kb-tab-btn').forEach(b => {
+            const active = b.dataset.kbtab === target;
+            b.className = `kb-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${active ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+          });
+        });
+      });
+
+      // --- RENDER TILES ---
+      const renderTiles = () => {
+        const grid = document.getElementById('tiles-grid');
+        const all = [...DEFAULT_TILES, ...customTiles];
+        const filtered = all.filter(t => {
+          const matchCat = activeCat === 'All' || t.cat === activeCat;
+          const q = searchTerm.toLowerCase();
+          const matchQ = !q || t.code.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        grid.innerHTML = filtered.map(t => {
+          const isCustom = t.id.startsWith('custom_');
+          return `
+            <div data-tile-id="${t.id}" class="tile-card group relative p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 cursor-pointer transition-all shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-mono text-sm font-bold text-blue-600 dark:text-blue-400">${t.code}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${t.cat}</span>
+                  ${isCustom ? `
+                    <button data-delete-id="${t.id}" title="Delete custom tile" class="delete-tile-btn p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      </svg>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5">${t.desc}</p>
+              ${t.url ? `<p class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 truncate">Opens link &nearr;</p>` : ''}
+            </div>
+          `;
+        }).join('') || `<p class="text-xs text-slate-500 col-span-full py-6 text-center">No matching tiles found.</p>`;
+
+        // Bind delete
+        grid.querySelectorAll('.delete-tile-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            const id = btn.dataset.deleteId;
+            if (confirm('Delete this custom tile?')) {
+              customTiles = customTiles.filter(t => t.id !== id);
+              localStorage.setItem('sb_custom_tiles', JSON.stringify(customTiles));
+              renderTiles();
+              showToast('Custom tile deleted');
+            }
+          });
+        });
+
+        // Bind card click
+        grid.querySelectorAll('.tile-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const t = all.find(x => x.id === card.dataset.tileId);
+            if (!t) return;
+            if (t.url) window.open(t.url, '_blank', 'noopener');
+            else copyText(t.code);
+          });
+        });
+      };
+
+      // --- RENDER KB ---
+      const renderKB = () => {
+        const q = searchTerm.toLowerCase();
+        // T-codes
+        const tcEl = document.getElementById('kb-tcodes');
+        tcEl.innerHTML = TCODE_DICT
+          .filter(t => !q || t.code.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
+          .map(t => `
+            <div data-copy="${t.code}" class="copy-item p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 cursor-pointer flex items-center justify-between gap-3">
+              <div>
+                <div class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">${t.code}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${t.desc}</div>
+              </div>
+              <span class="text-[10px] text-slate-400 shrink-0">Copy</span>
+            </div>
+          `).join('');
+
+        // SLES
+        const slesEl = document.getElementById('sles-grid');
+        slesEl.innerHTML = SLES_CMDS
+          .filter(c => (activeSCat === 'All' || c.cat === activeSCat) && (!q || c.cmd.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)))
+          .map(c => `
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 text-[10px] font-medium rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${c.cat}</span>
+                <button data-copy="${c.cmd.replace(/"/g, '&quot;')}" class="copy-item px-2.5 py-1 rounded-md text-[10px] font-semibold bg-blue-600 hover:bg-blue-700 text-white">Copy</button>
+              </div>
+              <code class="block p-2 rounded-lg bg-slate-950 text-emerald-400 text-xs font-mono overflow-x-auto">${c.cmd}</code>
+              <p class="text-xs text-slate-600 dark:text-slate-400">${c.desc}</p>
+            </div>
+          `).join('');
+
+        // Prefixes
+        const pEl = document.getElementById('kb-prefixes');
+        pEl.innerHTML = PREFIXES
+          .filter(p => !q || p.code.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
+          .map(p => `
+            <div data-copy="${p.code}" class="copy-item p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 cursor-pointer flex items-center justify-between gap-3">
+              <div>
+                <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">${p.code}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${p.desc}</div>
+              </div>
+              <span class="text-[10px] text-slate-400 shrink-0">Copy</span>
+            </div>
+          `).join('');
+
+        document.querySelectorAll('#view-kb .copy-item').forEach(el => {
+          el.addEventListener('click', () => copyText(el.dataset.copy));
+        });
+      };
+
+      // --- SPC & NOTE LAUNCHERS ---
+      const renderHistory = () => {
+        document.getElementById('spc-history').innerHTML = spcHistory.map(id =>
+          `<a href="https://spc.ondemand.com/open?ticket=${encodeURIComponent(id)}" target="_blank" rel="noopener" class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-slate-600 dark:text-slate-300">${id}</a>`
+        ).join('');
+        document.getElementById('note-history').innerHTML = noteHistory.map(id =>
+          `<a href="https://me.sap.com/notes/${encodeURIComponent(id)}" target="_blank" rel="noopener" class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-600 dark:text-slate-300">${id}</a>`
+        ).join('');
+      };
+
+      document.getElementById('spc-launch-btn').addEventListener('click', () => {
+        const raw = document.getElementById('spc-input').value;
+        const ids = [...new Set(raw.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean))];
+        if (!ids.length) return showToast('Enter at least one ticket ID');
+        const fallback = document.getElementById('spc-fallback');
+        fallback.innerHTML = '';
+        fallback.classList.remove('hidden');
+        fallback.classList.add('flex');
+        ids.forEach(id => {
+          const url = `https://spc.ondemand.com/open?ticket=${encodeURIComponent(id)}`;
+          window.open(url, '_blank', 'noopener');
+          const a = document.createElement('a');
+          a.href = url; a.target = '_blank'; a.rel = 'noopener';
+          a.textContent = `Open ${id} ↗`;
+          a.className = 'px-2.5 py-1 rounded-md text-[10px] font-mono bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300';
+          fallback.appendChild(a);
+        });
+        spcHistory = [...new Set([...ids, ...spcHistory])].slice(0, 6);
+        localStorage.setItem('sb_spc_history', JSON.stringify(spcHistory));
+        renderHistory();
+        showToast(`Opened ${ids.length} ticket(s)`);
+      });
+
+      document.getElementById('note-launch-btn').addEventListener('click', () => {
+        const id = document.getElementById('note-input').value.trim();
+        if (!id) return showToast('Enter an SAP Note number');
+        window.open(`https://me.sap.com/notes/${encodeURIComponent(id)}`, '_blank', 'noopener');
+        noteHistory = [...new Set([id, ...noteHistory])].slice(0, 6);
+        localStorage.setItem('sb_note_history', JSON.stringify(noteHistory));
+        renderHistory();
+      });
+
+      // --- FILTERS & SEARCH ---
+      document.getElementById('global-search').addEventListener('input', (e) => {
+        searchTerm = e.target.value;
+        renderTiles();
+        renderKB();
+      });
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            const active = b.dataset.cat === activeCat;
+            b.className = `cat-btn px-3 py-1 rounded-full text-xs font-medium ${active ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`;
+          });
+          renderTiles();
+        });
+      });
+
+      document.querySelectorAll('.scat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSCat = btn.dataset.scat;
+          document.querySelectorAll('.scat-btn').forEach(b => {
+            const active = b.dataset.scat === activeSCat;
+            b.className = `scat-btn px-3 py-1 rounded-full text-xs font-medium ${active ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`;
+          });
+          renderKB();
+        });
+      });
+
+      // --- MODAL ---
+      const modal = document.getElementById('tile-modal');
+      const toggleModal = (show) => modal.classList.toggle('hidden', !show);
+      document.getElementById('open-tile-modal').addEventListener('click', () => toggleModal(true));
+      document.getElementById('close-tile-modal').addEventListener('click', () => toggleModal(false));
+      document.getElementById('cancel-tile-modal').addEventListener('click', () => toggleModal(false));
+
+      document.getElementById('custom-tile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('tile-code').value.trim();
+        const desc = document.getElementById('tile-desc').value.trim();
+        const url = document.getElementById('tile-url').value.trim();
+        customTiles.push({ id: `custom_${Date.now()}`, code, desc, url, cat: 'Custom' });
+        localStorage.setItem('sb_custom_tiles', JSON.stringify(customTiles));
+        e.target.reset();
+        toggleModal(false);
+        renderTiles();
+        showToast(`Added custom tile: ${code}`);
+      });
+
+      // Initial Render
+      renderTiles();
+      renderKB();
+      renderHistory();
+    });
+  </script>
+</body>
+</html>
